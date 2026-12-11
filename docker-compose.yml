@@ -1,15 +1,61 @@
+version: '3.8'
+
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: raiz_finance_mysql
+  db: 
+    image: mysql:8.0  
+    container_name: finance-back-db
     restart: always
     environment:
-      MYSQL_DATABASE: raiz_finance
-      MYSQL_ROOT_PASSWORD: rootpassword
+       MYSQL_DATABASE: raiz_finance
+       MYSQL_ROOT_PASSWORD: rootpassword
+       MYSQL_USER: finance_user
+       MYSQL_PASSWORD: finance_password
     ports:
-      - "3306:3306"
+      - "3011:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - db_data:/var/lib/mysql
+    networks:
+      - raiz_network
+
+
+  app:
+    build:
+      context: ./finance-back
+      dockerfile: Dockerfile
+    container_name : finance_back_app
+    restart: always
+    working_dir: /var/www
+    volumes:
+      - ./finance-back:/var/www
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    networks:
+      - raiz_network
+
+  web:
+    build:
+      context: ./Raiz-finance   
+      dockerfile: Dockerfile
+    container_name: raiz_finance_web
+    restart: always
+    working_dir: /app
+    volumes:
+      - ./Raiz-finance:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      - WATCHPACK_POLLING=true
+    command: npm run dev -- --host
+    networks:
+      - raiz_network
+
+networks:
+  raiz_network:
+    driver: bridge
 
 volumes:
-  mysql_data:
+  db_data:
+  
