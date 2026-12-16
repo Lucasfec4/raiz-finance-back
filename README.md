@@ -14,6 +14,25 @@ Este é o repositório do **Backend** da aplicação de finanças desenvolvido e
 
 ## 🚀 Como Executar o Projeto
 
+### 🐳 Docker Compose (Recomendado — ambiente padrão do projeto)
+Na raiz do repositório (`finance/`), suba os contêineres (`db` MySQL 8.0, `app` PHP 8.2 e `web` Vite):
+
+```bash
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate
+```
+
+Para executar os testes:
+```bash
+docker compose exec app php artisan test --compact
+```
+
+---
+
+### Execução Local Alternativa (sem Docker)
+
 Escolha o tutorial correspondente ao seu sistema operacional abaixo:
 
 ---
