@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y \
     unzip
 
 # Limpar o cache
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apt-get clean && rm -rf /var/libs/apt/lists/*
 
 # Configurar e instalar a extensão GD, junto com as outras do Laravel
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg

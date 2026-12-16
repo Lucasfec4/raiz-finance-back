@@ -145,4 +145,23 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Rerun a test after each change to it.
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
+# Contexto do Projeto RaizFinance (Backend)
+
+> **Fonte Única de Verdade do Projeto**: Consulte [../CLAUDE.md](../CLAUDE.md) para a especificação completa do **RaizFinance** (visão de produto, infraestrutura Docker completa, regras de negócio, arquitetura de dados, *Common Hurdles* e roteiro dos 7 Módulos no Método Fábio Akita).
+
+## Resumo Operacional para o Agente no Backend (`finance-back/`)
+- **Ambiente Real (Docker Compose na raiz `../docker-compose.yml`)**:
+  - Serviço `app`: PHP **8.2-FPM** (`finance-back/Dockerfile`), rodando como API RESTful Laravel. *(Nota: caso haja divergência com a referência PHP 8.5 do Boost acima, prevalece o PHP 8.2 do contêiner `app`.)*
+  - Serviço `db`: **MySQL 8.0** (`DB_HOST=db`, `DB_PORT=3306`, `DB_DATABASE=raiz_finance`, `DB_USERNAME=finance_user`), com volume `db_data` na rede `raiz_network`.
+- **Metodologia & Regras Obrigatórias**:
+  - **Pair Programming**: Desenvolvedor = Navegador; IA = Piloto.
+  - **TDD Obliterante (Red → Green → Refactor)**: Nenhum código funcional ou regra de negócio pode ser escrito antes de um teste PHPUnit que falhe primeiro.
+  - **Estado Atual**: Módulo 1 (Docker / AI Jail) concluído; **Módulo 2 (Fundação & Especificação)** em andamento.
+- **Comandos via Docker**:
+  ```bash
+  docker compose exec app php artisan test --compact
+  docker compose exec app php artisan migrate
+  docker compose exec app vendor/bin/pint --dirty --format agent
+  ```
+
 </laravel-boost-guidelines>
