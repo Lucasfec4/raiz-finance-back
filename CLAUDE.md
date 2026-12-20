@@ -151,7 +151,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 ## Resumo Operacional para o Agente no Backend (`finance-back/`)
 - **Ambiente Real (Docker Compose na raiz `../docker-compose.yml`)**:
-  - Serviço `app`: PHP **8.2-FPM** (`finance-back/Dockerfile`), rodando como API RESTful Laravel. *(Nota: caso haja divergência com a referência PHP 8.5 do Boost acima, prevalece o PHP 8.2 do contêiner `app`.)*
+  - Serviço `app`: PHP **8.4-FPM** (`finance-back/Dockerfile`), rodando como API RESTful Laravel. *(Nota: caso haja divergência com a referência PHP 8.5 do Boost acima, prevalece o PHP 8.4 do contêiner `app`.)*
   - Serviço `db`: **MySQL 8.0** (`DB_HOST=db`, `DB_PORT=3306`, `DB_DATABASE=raiz_finance`, `DB_USERNAME=finance_user`), com volume `db_data` na rede `raiz_network`.
 - **Metodologia & Regras Obrigatórias**:
   - **Pair Programming**: Desenvolvedor = Navegador; IA = Piloto.
