@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\ReceiptController;
 use App\Http\Controllers\Api\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -37,4 +38,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/receipts/{receipt}', [ReceiptController::class, 'show']);
     Route::put('/receipts/{receipt}', [ReceiptController::class, 'update']);
     Route::delete('/receipts/{receipt}', [ReceiptController::class, 'destroy']);
+
+    Route::get('/debts', [DebtController::class, 'index']);
+    Route::post('/debts', [DebtController::class, 'store']);
+    Route::get('/debts/{debt}', [DebtController::class, 'show']);
+    Route::put('/debts/{debt}', [DebtController::class, 'update']);
+    Route::patch('/debts/{debt}/status', [DebtController::class, 'updateStatus']);
+    Route::delete('/debts/{debt}', [DebtController::class, 'destroy']);
 });
