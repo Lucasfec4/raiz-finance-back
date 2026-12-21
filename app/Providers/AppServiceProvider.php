@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Repositories\Contracts\CategoryRepositoryInterface;
+use App\Repositories\Contracts\TransactionRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Eloquent\EloquentCategoryRepository;
+use App\Repositories\Eloquent\EloquentTransactionRepository;
 use App\Repositories\EloquentUserRepository;
 use App\Services\Contracts\MailServiceInterface;
 use App\Services\PhpMailerService;
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(UserRepositoryInterface::class, EloquentUserRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, EloquentCategoryRepository::class);
+        $this->app->bind(TransactionRepositoryInterface::class, EloquentTransactionRepository::class);
         $this->app->bind(MailServiceInterface::class, PhpMailerService::class);
     }
 

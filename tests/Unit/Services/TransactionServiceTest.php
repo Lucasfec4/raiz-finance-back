@@ -124,11 +124,13 @@ class TransactionServiceTest extends TestCase
             })
             ->andReturn([]);
 
-        $this->transactionService->listForPeriod(
+        $result = $this->transactionService->listForPeriod(
             userId: 1,
             cycle: 'weekly',
             date: '2026-12-21',
         );
+
+        $this->assertSame([], $result);
     }
 
     public function test_list_filters_by_monthly_cycle_using_occurred_at_range(): void
@@ -145,11 +147,13 @@ class TransactionServiceTest extends TestCase
             })
             ->andReturn([]);
 
-        $this->transactionService->listForPeriod(
+        $result = $this->transactionService->listForPeriod(
             userId: 1,
             cycle: 'monthly',
             date: '2026-12-21',
         );
+
+        $this->assertSame([], $result);
     }
 
     public function test_list_filters_by_annual_cycle_using_occurred_at_range(): void
@@ -166,10 +170,12 @@ class TransactionServiceTest extends TestCase
             })
             ->andReturn([]);
 
-        $this->transactionService->listForPeriod(
+        $result = $this->transactionService->listForPeriod(
             userId: 1,
             cycle: 'annual',
             date: '2026-12-21',
         );
+
+        $this->assertSame([], $result);
     }
 }
