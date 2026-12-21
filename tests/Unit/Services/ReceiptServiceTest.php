@@ -158,6 +158,8 @@ class ReceiptServiceTest extends TestCase
             ->with($receipt);
 
         $this->receiptService->delete(userId: 1, receiptId: 15);
+
+        $this->assertTrue(true);
     }
 
     public function test_delete_denies_another_users_receipt_and_keeps_file(): void
@@ -229,7 +231,7 @@ class ReceiptServiceTest extends TestCase
 
         $this->assertSame('Nota atualizada', $updated->title);
         $this->assertSame(9, $updated->transaction_id);
-        $this->assertSame('2026-12-21', $updated->issued_at);
+        $this->assertSame('2026-12-21', $updated->issued_at->format('Y-m-d'));
     }
 
     public function test_update_denies_modifying_another_users_receipt(): void
