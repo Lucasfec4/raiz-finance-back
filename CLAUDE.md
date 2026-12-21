@@ -164,4 +164,35 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
   docker compose exec app vendor/bin/pint --dirty --format agent
   ```
 
+## Estrutura de Pastas Oficial (`Finance-Back/`)
+```text
+Finance-Back/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/Api/    # Controllers enxutos (delegam para Services)
+│   │   ├── Requests/           # FormRequests de validação por domínio:
+│   │   │   ├── Auth/
+│   │   │   ├── Category/
+│   │   │   ├── Transaction/
+│   │   │   ├── Receipt/
+│   │   │   └── Debt/
+│   │   └── Resources/          # Eloquent API Resources (ocultam dados sensíveis)
+│   ├── Models/                 # Models do Eloquent
+│   ├── Providers/              # Bindings de interfaces (AppServiceProvider)
+│   ├── Repositories/
+│   │   ├── Contracts/          # Interfaces (ex.: UserRepositoryInterface)
+│   │   └── Eloquent/           # Implementações Eloquent com queries
+│   └── Services/
+│       ├── Contracts/          # Interfaces de serviços externos (ex.: MailServiceInterface)
+│       └── *Service.php        # Regras de negócio isoladas
+├── database/
+│   ├── factories/              # Factories para testes
+│   └── migrations/             # Migrations MySQL / SQLite (:memory:)
+├── routes/
+│   └── api.php                 # Endpoints públicos e protegidos (auth:sanctum)
+└── tests/
+    ├── Feature/Api/            # Testes de integração HTTP
+    └── Unit/Services/          # Testes unitários com Mockery
+```
+
 </laravel-boost-guidelines>
