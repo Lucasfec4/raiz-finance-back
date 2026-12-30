@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip
 
-# Limpar o cache
+# Limpar o cacheda
 RUN apt-get clean && rm -rf /var/libs/apt/lists/*
 
 # Configurar e instalar a extensão GD, junto com as outras do Laravel
