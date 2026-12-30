@@ -155,7 +155,7 @@ class AuthTest extends TestCase
 
         DB::table('password_reset_tokens')->insert([
             'email' => $user->email,
-            'token' => Hash::make('123456'),
+            'token' => '123456',
             'created_at' => now()->subMinutes(6),
         ]);
 
@@ -207,6 +207,36 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/forgot-password', [
             'email' => 'lucas@example.com',
         ])->assertOk();
+    }
+
+    public function test_verify_reset_code_accepts_matching_plain_token_and_rejects_wrong_token(): void
+    {
+        User::factory()->create([
+            'email' => 'lucas@example.com',
+        ]);
+
+        $forgotResponse = $this->postJson('/api/auth/forgot-password', [
+            'email' => 'lucas@example.com',
+        ]);
+
+        $forgotResponse->assertOk();
+        $plainToken = $forgotResponse->json('token');
+
+        $this->assertDatabaseHas('password_reset_tokens', [
+            'email' => 'lucas@example.com',
+            'token' => $plainToken,
+        ]);
+
+        $this->postJson('/api/auth/verify-reset-code', [
+            'email' => 'lucas@example.com',
+            'token' => 'WRONG1',
+        ])->assertUnprocessable();
+
+        $this->postJson('/api/auth/verify-reset-code', [
+            'email' => 'lucas@example.com',
+            'token' => $plainToken,
+        ])->assertOk()
+            ->assertJsonFragment(['message' => 'Código válido!']);
     }
 
     public function test_invalid_token_and_unauthenticated_logout_are_blocked(): void

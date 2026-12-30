@@ -69,10 +69,9 @@ class AuthService
         }
 
         $plainToken = Str::random(6);
-        $hashedToken = Hash::make($plainToken);
         $expiresAt = Carbon::now()->addMinutes(5);
 
-        $this->userRepository->storePasswordResetToken($user->email, $hashedToken, $expiresAt);
+        $this->userRepository->storePasswordResetToken($user->email, $plainToken, $expiresAt);
 
         if ($this->mailService !== null) {
             $htmlBody = sprintf(
@@ -92,28 +91,33 @@ class AuthService
         return $plainToken;
     }
 
-    public function resetPassword(string $email, string $token, string $newPassword): void
+    public function verifyResetCode(string $email, string $token): void
     {
         $record = $this->userRepository->findPasswordResetToken($email);
 
         if ($record === null) {
-            throw new RuntimeException('Token inválido ou expirado.');
+            throw new RuntimeException('Código inválido ou expirado.');
         }
 
         $createdAt = Carbon::parse($record->created_at);
         if ($createdAt->copy()->addMinutes(5)->isPast()) {
             $this->userRepository->deletePasswordResetToken($email);
-            throw new RuntimeException('Token inválido ou expirado.');
+            throw new RuntimeException('Código inválido ou expirado.');
         }
 
-        if (! Hash::check($token, $record->token)) {
-            throw new RuntimeException('Token inválido ou expirado.');
+        if (! hash_equals((string) $record->token, $token)) {
+            throw new RuntimeException('Código inválido ou expirado.');
         }
+    }
+
+    public function resetPassword(string $email, string $token, string $newPassword): void
+    {
+        $this->verifyResetCode($email, $token);
 
         $user = $this->userRepository->findByEmail($email);
 
         if ($user === null) {
-            throw new RuntimeException('Token inválido ou expirado.');
+            throw new RuntimeException('Código inválido ou expirado.');
         }
 
         $this->userRepository->updatePassword($user, Hash::make($newPassword));

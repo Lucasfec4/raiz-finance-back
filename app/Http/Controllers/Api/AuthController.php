@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Http\Requests\Auth\VerifyResetCodeRequest;
 use App\Http\Resources\UserResource;
 use App\Services\AuthService;
 use Illuminate\Auth\AuthenticationException;
@@ -62,6 +63,24 @@ class AuthController extends Controller
         }
 
         return response()->json($payload, 200);
+    }
+
+    public function verifyResetCode(VerifyResetCodeRequest $request): JsonResponse
+    {
+        try {
+            $this->authService->verifyResetCode(
+                email: $request->validated('email'),
+                token: $request->validated('token'),
+            );
+        } catch (RuntimeException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Código válido!',
+        ], 200);
     }
 
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
