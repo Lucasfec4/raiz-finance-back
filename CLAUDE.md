@@ -151,12 +151,13 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 ## Resumo Operacional para o Agente no Backend (`finance-back/`)
 - **Ambiente Real (Docker Compose na raiz `../docker-compose.yml`)**:
-  - Serviço `app`: PHP **8.4-FPM** (`finance-back/Dockerfile`), rodando como API RESTful Laravel. *(Nota: caso haja divergência com a referência PHP 8.5 do Boost acima, prevalece o PHP 8.4 do contêiner `app`.)*
-  - Serviço `db`: **MySQL 8.0** (`DB_HOST=db`, `DB_PORT=3306`, `DB_DATABASE=raiz_finance`, `DB_USERNAME=finance_user`), com volume `db_data` na rede `raiz_network`.
+  - Serviço `app`: PHP **8.4-FPM** (`Finance-Back/dockerfile`), rodando `php artisan serve --host=0.0.0.0 --port=8080`, com volume `vendor_data:/var/www/vendor` (Linux/WSL 2 nativo). *(Nota: prevalece o PHP 8.4 do contêiner `app`.)*
+  - Serviço `db`: **MySQL 8.0** (`DB_HOST=db`, `DB_PORT=3306`, `DB_DATABASE=raiz_finance`, `DB_USERNAME=finance_user`), com volume `db_data` na rede `raiz_network` (exposto em `localhost:3011`).
+  - Serviço `web`: Node **22-alpine** (`Raiz-finance/dockerfile`), porta `5173`, com proxy Vite `/api` → `http://app:8080` (sem preflight CORS no dev).
 - **Metodologia & Regras Obrigatórias**:
   - **Pair Programming**: Desenvolvedor = Navegador; IA = Piloto.
-  - **TDD Obliterante (Red → Green → Refactor)**: Nenhum código funcional ou regra de negócio pode ser escrito antes de um teste PHPUnit que falhe primeiro.
-  - **Estado Atual**: Módulo 1 (Docker / AI Jail) concluído; **Módulo 2 (Fundação & Especificação)** em andamento.
+  - **TDD Obliterante (Red → Green → Refactor)**: Nenhum código funcional ou regra de negócio pode ser escrito antes de um teste automatizado que falhe primeiro.
+  - **Estado Atual (2026-12-23)**: **Módulos 1 a 6 concluídos** — Backend **85/85 PHPUnit Green** (`287 assertions`, `Pint` aprovado) cobrindo `Auth`, `Categories`, `Transactions`, `Receipts` e `Debts`; Frontend (`Raiz-finance/`) **23/23 Vitest Green** (`6 test files`, incluindo `useCurrentMonth.test.ts`). Migrations já executadas no MySQL.
 - **Comandos via Docker**:
   ```bash
   docker compose exec app php artisan test --compact
@@ -194,5 +195,20 @@ Finance-Back/
     ├── Feature/Api/            # Testes de integração HTTP
     └── Unit/Services/          # Testes unitários com Mockery
 ```
+
+## Decisões Importantes & Estado dos Endpoints
+- **Rate Limiting (`routes/api.php`):** `throttle:30,1` nas rotas de `/api/auth/*` e `throttle:120,1` nas rotas autenticadas (`auth:sanctum`).
+- **Isolamento por `user_id`:** todas as rotas privadas retornam `403 Forbidden` ao tentar acessar/editar/excluir/baixar registros de outro usuário (ou alterar categoria padrão `user_id = null`).
+- **Recuperação de senha:** token salvo em **hash** com expiração de **5 minutos** em `password_reset_tokens`; e-mail em HTML via **PHPMailer** (`PhpMailerService`, configurado por `MAIL_*` no `.env`; em `APP_ENV=testing` não abre socket SMTP). O campo `token` no JSON de `forgot-password` é retornado apenas em `APP_ENV=local|testing`.
+- **Comprovantes (`Receipts`):** apenas `PDF`, `JPG`, `JPEG` e `PNG` até 5 MB; inclui `PUT /api/receipts/{receipt}` para edição de metadados; exclusão remove o arquivo físico do Storage e o registro no banco; `ReceiptService` recebe `Filesystem` via binding contextual no `AppServiceProvider`.
+- **Dívidas (`Debts`):** sempre nascem `pending` com `paid_at = null` (sem mudança automática em vencidas); `paid` preenche `paid_at`, `pending` limpa `paid_at = null`.
+- **Git / Segurança:** `/.agents/` está no `.gitignore` (removido do índice Git). Nenhum `.env`, `.sqlite` ou segredo está versionado.
+
+## Próximos Passos (O que Falta Fazer)
+1. **Componentização dos cards** no frontend (`Raiz-finance/`), feita manualmente pelo usuário.
+2. **Login por `nickname` OU `email` no backend** (hoje aceita apenas `email`; implementar via TDD quando solicitado).
+3. **2FA** (melhoria futura de Auth).
+4. **Módulo 7 — CI/CD & Deploy** (planejado R$ 0/mês: Frontend na Vercel/Cloudflare Pages, Backend no Cloud Run com `min-instances=0` ou Render, MySQL no TiDB Cloud Serverless ou Aiven).
+5. **Auditorias / limpeza menor:** revisar advisory de `composer audit`, `npm audit` e remover linha `version: '3.8'` obsoleta em `docker-compose.yml`.
 
 </laravel-boost-guidelines>
